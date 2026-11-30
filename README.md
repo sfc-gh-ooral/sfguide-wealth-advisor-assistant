@@ -22,15 +22,7 @@ This is a Snowflake example on **synthetic data**: a Next.js app with a no-accou
 
 ### Story on this synthetic data set
 
-Advisor A (Dana Whitfield) starts the morning with five actions:
-
-1. The Martinez household shows attrition risk.
-2. 18 households have held idle cash for 6+ months.
-3. The Okafor household is 30% in one stock.
-4. 9 clients turn 73 and need required minimum distribution (RMD) planning.
-5. An outgoing transfer went to a competitor.
-
-The coach answers the RMD question with exactly those 9 clients. Switch to Advisor B, and the same question returns 4 different clients, while "Summarize the Martinez household" returns "not in your book." The supervision log shows each exchange. See [data/README.md](data/README.md) for how the stories are planted.
+Advisor A starts the morning with five planted actions, and the same coach question returns different clients, or "not in your book," for Advisor B. See [data/README.md](data/README.md) for the stories and how they are planted.
 
 ## Prerequisites
 
@@ -133,6 +125,17 @@ For tens of thousands of advisors, you'd run the app's queries on a [multi-clust
 - "Add a next best action for held-away 401(k) rollovers, with eligibility rules I can review, in both `sql/setup.sql` and `scripts/generate-data.mjs`."
 - "Load-test the coach with 50 concurrent advisors and report p50/p95 latency and cost per call. Then recommend a warehouse size and multi-cluster settings."
 
+For the full walkthrough, see [Build it with CoCo](BUILD-GUIDE.md#build-it-with-coco).
+
+## How it works
+
+- **Isolation in Snowflake, not the app.** Row access policies on every book table and output map each persona role to its advisors' households.
+- **Rules as SQL.** Next best actions come from readable rule views, materialized into small policy-scoped tables.
+- **Coach.** A Cortex Agent combines Cortex Analyst over `BOOK_SV` with Cortex Search over firm playbooks, and runs as the caller.
+- **Supervision.** AI calls and advisor decisions go to append-only logs, read only by the supervisor role, alongside agent traces.
+
+For the architecture, KPI definitions, and how to adapt the pack with Cortex Code, see [BUILD-GUIDE.md](BUILD-GUIDE.md).
+
 ## Project layout
 
 ```text
@@ -145,6 +148,7 @@ lib/snowflake.ts     Per-role connections, bind variables
 scripts/             generate-data.mjs (seeded), build-hosted-example.mjs, capture-screenshots.mjs
 sql/                 setup.sql, cleanup.sql
 data/                Synthetic CSVs and data README
+BUILD-GUIDE.md       Architecture, KPIs, and how to adapt the pack
 docs/                GitHub Pages guide, screenshots, and the /try/ static example
 ```
 
