@@ -7,11 +7,12 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useState } from 'react';
 import { Bar, BarChart, CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { usePersona } from '@/components/Shell';
-import { Card, Markdown, PoweredBy, RlsBadge, SampleAiBadge, SourceBadge, Thinking, money } from '@/components/ui';
+import { Card, Markdown, PoweredBy, RlsBadge, SampleAiBadge, SourceBadge, Thinking, chartLegend, money } from '@/components/ui';
 import { Reasoning } from '@/components/Reasoning';
 import { useAsync } from '@/components/useAsync';
 import { data } from '@/lib/client';
 import { PERSONAS } from '@/lib/personas';
+import { useBelowMd } from '@/lib/utils';
 import type { AiAnswer } from '@/lib/types';
 
 const tip = { contentStyle: { background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 8, fontSize: 12, color: 'var(--text)' }, labelStyle: { color: 'var(--text)' } };
@@ -50,6 +51,7 @@ function Prep({ id }: { id: string }) {
   const router = useRouter();
   const { data: view, error, loading } = useAsync(() => data.household(persona, id), [persona, id]);
   const [ai, setAi] = useState<AiAnswer | 'loading' | { error: string }>();
+  const narrow = useBelowMd();
   useEffect(() => setAi(undefined), [persona, id]);
 
   if (error) return <Card title="Couldn't load this household"><p className="text-sm">{error}</p></Card>;
@@ -104,19 +106,19 @@ function Prep({ id }: { id: string }) {
           </Card>
 
           <Card title="Allocation vs. model">
-            <div className="overflow-x-auto"><div className="min-w-[440px]" style={{ height: 210 }}>
+            <div style={{ height: 210 }}>
               <ResponsiveContainer>
                 <BarChart data={d.drift} margin={{ left: 0, right: 8 }}>
                   <CartesianGrid stroke="var(--border)" vertical={false} />
-                  <XAxis dataKey="asset_class" {...axis} interval={0} fontSize={10} />
+                  <XAxis dataKey="asset_class" {...axis} interval={0} {...(narrow ? { angle: -35, textAnchor: 'end', height: 72 } : {})} />
                   <YAxis {...axis} unit="%" width={40} />
                   <Tooltip {...tip} formatter={(v) => `${Number(v).toFixed(1)}%`} />
-                  <Legend wrapperStyle={{ fontSize: 12 }} />
+                  <Legend {...chartLegend} />
                   <Bar dataKey="target" name="Model target" fill="var(--muted)" radius={[3, 3, 0, 0]} />
                   <Bar dataKey="actual" name="Actual" fill="var(--chart-1)" radius={[3, 3, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
-            </div></div>
+            </div>
           </Card>
 
           <Card title="Cash and portal logins, 12 months">
@@ -128,7 +130,7 @@ function Prep({ id }: { id: string }) {
                   <YAxis yAxisId="l" {...axis} unit="%" width={40} />
                   <YAxis yAxisId="r" orientation="right" {...axis} width={28} allowDecimals={false} />
                   <Tooltip {...tip} />
-                  <Legend wrapperStyle={{ fontSize: 12 }} />
+                  <Legend {...chartLegend} />
                   <Line yAxisId="l" dataKey="cash" name="Cash %" stroke="var(--chart-3)" strokeWidth={2} dot={false} />
                   <Line yAxisId="r" dataKey="logins" name="Portal logins" stroke="var(--chart-4)" strokeWidth={2} dot={false} />
                 </LineChart>
