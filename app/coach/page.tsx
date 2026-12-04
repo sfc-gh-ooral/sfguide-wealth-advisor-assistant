@@ -86,7 +86,7 @@ export default function Coach() {
           )}
           {msgs.map((m, i) => m.role === 'user' ? (
             <div key={i} className="flex justify-end"><div className="rounded-xl px-3 py-2 text-sm max-w-[80%]" style={{ background: 'var(--accent)', color: '#fff' }}>
-              <div className="text-[10px] opacity-80 mb-0.5">{PERSONAS[m.persona].label} · {PERSONAS[m.persona].person}</div>{m.text}</div></div>
+              <div className="text-[11px] opacity-90 mb-0.5">{PERSONAS[m.persona].label} · {PERSONAS[m.persona].person}</div>{m.text}</div></div>
           ) : (
             <div key={i} className="flex gap-3">
               <div className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0" style={{ background: 'var(--accent-soft)', color: 'var(--accent)' }}><Bot className="w-4 h-4" aria-hidden /></div>
