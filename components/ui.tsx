@@ -10,6 +10,12 @@ export const money = (x: number): string => {
   return x >= 1e9 ? `$${(x / 1e9).toFixed(2)}B` : x >= 1e6 ? `$${(x / 1e6).toFixed(2)}M` : x >= 1e3 ? `$${Math.round(x / 1e3)}K` : `$${Math.round(x)}`;
 };
 
+/** Recharts legend: the swatch carries the series colour; the label stays in readable text colour. */
+export const chartLegend = {
+  wrapperStyle: { fontSize: 12 },
+  formatter: (value: string) => <span style={{ color: 'var(--text-2)' }}>{value}</span>,
+};
+
 export function Card({ title, right, children, className = '' }: { title?: ReactNode; right?: ReactNode; children: ReactNode; className?: string }) {
   return (
     <section className={`card p-4 ${className}`}>

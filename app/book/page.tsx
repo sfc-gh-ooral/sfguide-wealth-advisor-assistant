@@ -1,14 +1,16 @@
 'use client';
 
 // Screen 2: Book overview. AUM and flows, segmentation, drift vs. model, and a household explorer.
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { usePersona } from '@/components/Shell';
-import { Card, Kpi, RlsBadge, SourceBadge, Thinking, money } from '@/components/ui';
+import { Card, Kpi, RlsBadge, SourceBadge, Thinking, chartLegend, money } from '@/components/ui';
 import { useAsync } from '@/components/useAsync';
 import { data } from '@/lib/client';
 import { PERSONAS } from '@/lib/personas';
+import { pressable, rowPressable, useBelowMd } from '@/lib/utils';
 import type { HouseholdSummary } from '@/lib/types';
 
 const SEGMENTS = ['Emerging', 'Core', 'Premier', 'Private'];
@@ -26,6 +28,7 @@ const FLAGS: Record<string, (h: HouseholdSummary) => boolean> = {
 export default function BookOverview() {
   const { persona } = usePersona();
   const router = useRouter();
+  const narrow = useBelowMd();
   const { data: book, error } = useAsync(() => data.book(persona), [persona]);
   const [flag, setFlag] = useState('All');
   const [segment, setSegment] = useState('All');
@@ -44,7 +47,7 @@ export default function BookOverview() {
       const acts = book.actions.filter((x) => x.advisor_id === a.advisor_id);
       return { ...a, households: mine.length, aum: mine.reduce((s, h) => s + h.aum, 0), cash: acts.filter((x) => x.type === 'CASH_DRAG').length,
         rmd: mine.reduce((s, h) => s + h.rmd.length, 0), conc: acts.filter((x) => x.type === 'CONCENTRATION').length, attr: acts.filter((x) => x.type === 'ATTRITION_RISK').length };
-    });
+    }).sort((a, b) => b.cash - a.cash);
     return { seg, offModel, advisors };
   }, [book]);
 
@@ -125,10 +128,10 @@ export default function BookOverview() {
             <ResponsiveContainer>
               <BarChart data={derived.offModel} margin={{ left: 0, right: 8 }}>
                 <CartesianGrid stroke="var(--border)" vertical={false} />
-                <XAxis dataKey="model" {...axis} interval={0} fontSize={10} />
+                <XAxis dataKey="model" {...axis} interval={0} {...(narrow ? { angle: -35, textAnchor: 'end', height: 64 } : {})} />
                 <YAxis {...axis} allowDecimals={false} width={36} />
                 <Tooltip {...tip} />
-                <Legend wrapperStyle={{ fontSize: 12 }} />
+                <Legend {...chartLegend} />
                 <Bar dataKey="onModel" name="Within 10 pts" stackId="a" fill="var(--chart-2)" />
                 <Bar dataKey="offModel" name="More than 10 pts off" stackId="a" fill="var(--chart-3)" radius={[4, 4, 0, 0]} />
               </BarChart>
@@ -139,10 +142,21 @@ export default function BookOverview() {
 
       {p.advisorIds === 'BRANCH' && (
         <Card title="Coaching view: advisors in the branch">
-          <div className="overflow-x-auto">
+          {/* Phones: one row per advisor so every count stays visible without sideways scroll. */}
+          <ul className="md:hidden divide-y text-sm" style={{ borderColor: 'var(--border)' }}>
+            {derived.advisors.map((a) => (
+              <li key={a.advisor_id} className="py-2" style={{ borderColor: 'var(--border)' }}>
+                <div className="flex justify-between gap-3"><span className="font-medium">{a.advisor_name}</span><span className="tabular">{money(a.aum)} · {a.households} hh</span></div>
+                <div className="text-xs text-2 tabular mt-0.5">
+                  Idle cash <span style={a.cash >= 10 ? { color: 'var(--warning)', fontWeight: 600 } : undefined}>{a.cash}</span> · RMD {a.rmd} · Concentrated {a.conc} · Attrition {a.attr}
+                </div>
+              </li>
+            ))}
+          </ul>
+          <div className="hidden md:block overflow-x-auto">
             <table className="data-table">
               <thead><tr><th>Advisor</th><th>Households</th><th>AUM</th><th>Idle cash</th><th>RMD clients</th><th>Concentrated</th><th>Attrition watch</th></tr></thead>
-              <tbody>{derived.advisors.sort((a, b) => b.cash - a.cash).map((a) => (
+              <tbody>{derived.advisors.map((a) => (
                 <tr key={a.advisor_id}><td>{a.advisor_name}</td><td className="tabular">{a.households}</td><td className="tabular">{money(a.aum)}</td>
                   <td className="tabular" style={a.cash >= 10 ? { color: 'var(--warning)', fontWeight: 600 } : undefined}>{a.cash}</td>
                   <td className="tabular">{a.rmd}</td><td className="tabular">{a.conc}</td><td className="tabular">{a.attr}</td></tr>
@@ -169,12 +183,27 @@ export default function BookOverview() {
             </button>
           ))}
         </div>
-        <div className="overflow-x-auto">
+        {/* Phones: stacked rows so cash, concentration, drift and attrition never hide behind sideways scroll. */}
+        <ul className="md:hidden text-sm">
+          {rows.slice(0, 60).map((h) => (
+            <li key={h.id} className="border-b" style={{ borderColor: 'var(--border)' }}>
+              <Link href={`/prep?id=${h.id}`} className="block py-2 no-underline">
+                <div className="flex justify-between gap-3"><span className="font-medium">{h.name}</span><span className="tabular shrink-0">{money(h.aum)}</span></div>
+                <div className="text-xs text-2 tabular mt-0.5">
+                  {h.segment}{p.advisorIds === 'BRANCH' ? ` · ${names.get(h.advisorId)}` : ''} · Cash <span style={h.cashMonths >= 6 ? { color: 'var(--warning)', fontWeight: 600 } : undefined}>{h.cashPct.toFixed(1)}%</span>
+                  {' · '}Top <span style={h.topStock.pct >= 20 ? { color: 'var(--negative)', fontWeight: 600 } : undefined}>{h.topStock.ticker ? `${h.topStock.ticker} ${h.topStock.pct.toFixed(0)}%` : '—'}</span>
+                  {' · '}Drift {h.maxDrift.toFixed(1)} pts · Attrition <span style={h.attrition >= 70 ? { color: 'var(--negative)', fontWeight: 600 } : undefined}>{h.attrition}</span>
+                </div>
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <div className="hidden md:block overflow-x-auto">
           <table className="data-table">
             <thead><tr><th>Household</th>{p.advisorIds === 'BRANCH' && <th>Advisor</th>}<th>Segment</th><th>AUM</th><th>Cash</th><th>Top stock</th><th>Max drift</th><th>Attrition</th></tr></thead>
             <tbody>
               {rows.slice(0, 60).map((h) => (
-                <tr key={h.id} className="click" onClick={() => router.push(`/prep?id=${h.id}`)} tabIndex={0} onKeyDown={(e) => e.key === 'Enter' && router.push(`/prep?id=${h.id}`)}>
+                <tr key={h.id} className="click" {...rowPressable(() => router.push(`/prep?id=${h.id}`), `Open client prep for ${h.name}`)}>
                   <td className="font-medium">{h.name}</td>
                   {p.advisorIds === 'BRANCH' && <td className="text-2">{names.get(h.advisorId)}</td>}
                   <td className="text-2">{h.segment}</td>

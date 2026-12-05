@@ -48,7 +48,7 @@ function BriefCard({ item, rank, advisor }: { item: BriefItem; rank: number; adv
         <div className="flex-1 min-w-0">
           <div className="flex items-start justify-between gap-3 flex-wrap">
             <div>
-              <h3 id={`t-${item.key}`} className="text-[15px] font-semibold">{item.title}</h3>
+              <h2 id={`t-${item.key}`} className="text-[15px] font-semibold">{item.title}</h2>
               <p className="text-sm text-2 mt-0.5">{item.reason}{advisor ? ` · ${advisor}` : ''}</p>
             </div>
             <div className="text-right">
@@ -126,11 +126,11 @@ export default function MorningBrief() {
     <div className="space-y-5">
       <div className="hero flex items-end justify-between gap-3 flex-wrap">
         <div className="relative z-10">
-          <div className="text-[11px] font-semibold uppercase tracking-[0.14em] mb-1" style={{ color: 'rgba(255,255,255,.75)' }}>Morning brief</div>
+          <div className="text-[11px] font-semibold uppercase tracking-[0.14em] mb-1" style={{ color: 'rgba(255,255,255,.92)' }}>Morning brief</div>
           <h1 className="page-title text-white">Good morning, {p.person.split(' ')[0]}</h1>
           <p className="text-sm muted">Data as of {book.asOf}. Top {top.length} next best actions{p.advisorIds === 'BRANCH' ? ' across the Lakeside branch' : ' in your book'}, ranked by priority and impact.</p>
         </div>
-        <div className="relative z-10 flex items-center gap-2 flex-wrap rounded-full px-2 py-1" style={{ background: 'rgba(255,255,255,.92)' }}><RlsBadge role={book.role} /><SourceBadge p={book} /></div>
+        <div className="relative z-10 flex items-center gap-2 flex-wrap rounded-full px-2 py-1" style={{ background: 'var(--surface)' }}><RlsBadge role={book.role} /><SourceBadge p={book} /></div>
       </div>
       <div className="stagger grid grid-cols-2 lg:grid-cols-4 gap-3">
         <Kpi label="Households" value={book.households.length.toLocaleString()} sub={p.advisorIds === 'BRANCH' ? `${book.advisors.length} advisors` : 'In your book'} />
