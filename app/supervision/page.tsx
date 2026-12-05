@@ -7,7 +7,7 @@ import { Card, Markdown, PoweredBy, SampleAiBadge, Thinking } from '@/components
 import { useAsync } from '@/components/useAsync';
 import { data } from '@/lib/client';
 import type { LogEntry } from '@/lib/types';
-import { pressable } from '@/lib/utils';
+import { pressable, rowPressable } from '@/lib/utils';
 
 const when = (at: string) => new Date(at).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
 
@@ -88,7 +88,7 @@ export default function Supervision() {
             <tbody>
               {rows.map((e) => (
                 <Fragment key={e.id}>
-                  <tr className="click" {...pressable(() => setOpen(open === e.id ? undefined : e.id))} aria-expanded={open === e.id}>
+                  <tr className="click" {...rowPressable(() => setOpen(open === e.id ? undefined : e.id))} aria-expanded={open === e.id}>
                     <td>{open === e.id ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}</td>
                     <td className="tabular whitespace-nowrap text-2">{when(e.at)}</td>
                     <td>{e.user}</td>

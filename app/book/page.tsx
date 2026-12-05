@@ -10,7 +10,7 @@ import { Card, Kpi, RlsBadge, SourceBadge, Thinking, chartLegend, money } from '
 import { useAsync } from '@/components/useAsync';
 import { data } from '@/lib/client';
 import { PERSONAS } from '@/lib/personas';
-import { pressable, useBelowMd } from '@/lib/utils';
+import { pressable, rowPressable, useBelowMd } from '@/lib/utils';
 import type { HouseholdSummary } from '@/lib/types';
 
 const SEGMENTS = ['Emerging', 'Core', 'Premier', 'Private'];
@@ -203,7 +203,7 @@ export default function BookOverview() {
             <thead><tr><th>Household</th>{p.advisorIds === 'BRANCH' && <th>Advisor</th>}<th>Segment</th><th>AUM</th><th>Cash</th><th>Top stock</th><th>Max drift</th><th>Attrition</th></tr></thead>
             <tbody>
               {rows.slice(0, 60).map((h) => (
-                <tr key={h.id} className="click" {...pressable(() => router.push(`/prep?id=${h.id}`), `Open client prep for ${h.name}`)}>
+                <tr key={h.id} className="click" {...rowPressable(() => router.push(`/prep?id=${h.id}`), `Open client prep for ${h.name}`)}>
                   <td className="font-medium">{h.name}</td>
                   {p.advisorIds === 'BRANCH' && <td className="text-2">{names.get(h.advisorId)}</td>}
                   <td className="text-2">{h.segment}</td>
