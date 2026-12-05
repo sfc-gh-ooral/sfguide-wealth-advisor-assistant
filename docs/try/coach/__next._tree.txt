@@ -1,2 +1,2 @@
-:HL["/sfguide-wealth-advisor-assistant/try/_next/static/chunks/1linx_h--z-7o.css","style"]
-0:{"tree":{"name":"","param":null,"prefetchHints":4176,"slots":{"children":{"name":"coach","param":null,"prefetchHints":4192,"slots":{"children":{"name":"__PAGE__","param":null,"prefetchHints":4256,"slots":null}}}}},"staleTime":300,"buildId":"T4nB5vWvjCNOnrJ7Oqwpz"}
+:HL["/sfguide-wealth-advisor-assistant/try/_next/static/chunks/1jjra62bmmnlc.css","style"]
+0:{"tree":{"name":"","param":null,"prefetchHints":4176,"slots":{"children":{"name":"coach","param":null,"prefetchHints":4192,"slots":{"children":{"name":"__PAGE__","param":null,"prefetchHints":4256,"slots":null}}}}},"staleTime":300,"buildId":"fdl-D9yW_bAbHHedu-VZS"}
